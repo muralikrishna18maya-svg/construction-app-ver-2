@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Finance - Construction Planner</title>
+    <!-- Styles -->
+    <link rel="stylesheet" href="css/style.css">
+    <!-- Auth -->
+    <script src="js/auth.js"></script>
+    <!-- Icons -->
+    <script src="https://unpkg.com/feather-icons"></script>
+    <style>
+        .tabs {
+            display: flex;
+            gap: var(--spacing-sm);
+            margin-bottom: var(--spacing-md);
+            border-bottom: 1px solid var(--border-glass);
+            padding-bottom: var(--spacing-xs);
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1rem;
+            font-weight: 500;
+            padding: 8px 16px;
+            cursor: pointer;
+            border-radius: var(--radius-sm);
+            transition: all 0.3s ease;
+        }
+
+        .tab-btn.active {
+            background: rgba(59, 130, 246, 0.1);
+            color: var(--primary);
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .custom-field-row {
+            display: flex;
+            gap: var(--spacing-sm);
+            margin-bottom: var(--spacing-sm);
+            align-items: center;
+        }
+
+        .btn-secondary {
+            background: transparent;
+            border: 1px solid var(--border-glass);
+            color: var(--text-main);
+            padding: 8px 16px;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-md);
+        }
+
+        /* Summary Cards */
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: var(--spacing-sm);
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .summary-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-glass);
+            border-radius: var(--radius-sm);
+            padding: var(--spacing-sm);
+            text-align: center;
+        }
+
+        .summary-value {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-top: 4px;
+        }
+
+        .summary-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        /* Reports Table */
+        .report-section {
+            margin-top: var(--spacing-lg);
+            border-top: 1px solid var(--border-glass);
+            padding-top: var(--spacing-md);
+        }
+
+        .report-toggle {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: var(--spacing-sm);
+            gap: 8px;
+        }
+
+        .transaction-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        .transaction-table th,
+        .transaction-table td {
+            text-align: left;
+            padding: 12px;
+            border-bottom: 1px solid var(--border-glass);
+        }
+
+        .transaction-table th {
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="app-container">
+
+        <div class="glass-card">
+            <div class="header-row">
+                <h1 id="projectTitle">Project Finance</h1>
+                <div style="display: flex; gap: var(--spacing-sm);">
+                    <button class="btn-secondary" onclick="exportToExcel()">
+                        <i data-feather="download"></i> Export to Excel
+                    </button>
+                    <a href="dashboard.html" class="btn-secondary"><i data-feather="arrow-left"></i> Back</a>
+                </div>
+            </div>
+
+            <!-- Summary Stats -->
+            <div class="summary-grid">
+                <div class="summary-card">
+                    <div class="summary-label">Total Received</div>
+                    <div id="totalIn" class="summary-value text-gradient">₹0</div>
+                </div>
+                <div class="summary-card">
+                    <div class="summary-label">Total Spent</div>
+                    <div id="totalOut" class="summary-value" style="color: #ef4444;">₹0</div>
+                </div>
+                <div class="summary-card">
+                    <div class="summary-label">Balance</div>
+                    <div id="balance" class="summary-value">₹0</div>
+                </div>
+            </div>
+
+            <div class="tabs">
+                <button class="tab-btn active" onclick="switchTab('cashIn')">Cash In</button>
+                <button class="tab-btn" onclick="switchTab('cashOut')">Cash Out</button>
+            </div>
+
+            <!-- Cash In Tab -->
+            <div id="cashIn" class="tab-content active">
+                <p class="subtitle">Record Client Payment</p>
+                <form id="cashInForm">
+                    <div class="form-group">
+                        <label>Construction Stage</label>
+                        <select name="stage" class="stage-selector" required>
+                            <!-- Populated by JS -->
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Client Name / Source</label>
+                        <input type="text" name="source" placeholder="e.g. Mr. Sharma" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Amount (₹)</label>
+                        <input type="number" name="amount" id="cashInAmount" placeholder="0.00" min="0" required>
+                        <div id="cashInWords" class="helper-text"
+                            style="font-size: 0.8rem; color: var(--accent); margin-top: 4px; min-height: 20px;"></div>
+                    </div>
+                    <div class="form-group">
+                        <label>Payment Mode</label>
+                        <select name="mode">
+                            <option value="Cash">Cash</option>
+                            <option value="Bank Transfer">Bank Transfer</option>
+                            <option value="Cheque">Cheque</option>
+                            <option value="UPI">UPI</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Date</label>
+                        <input type="date" name="date" required>
+                    </div>
+                    <button type="submit" class="btn-primary">Record Cash In</button>
+                </form>
+            </div>
+
+            <!-- Cash Out Tab -->
+            <div id="cashOut" class="tab-content">
+                <p class="subtitle">Record Material or Labour Expense</p>
+                <form id="cashOutForm">
+                    <div class="form-group">
+                        <label>Construction Stage</label>
+                        <select name="stage" class="stage-selector" required>
+                            <!-- Populated by JS -->
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Category</label>
+                        <select name="category" required>
+                            <option value="Material">Material</option>
+                            <option value="Labour">Labour</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Description</label>
+                        <input type="text" name="description" placeholder="e.g. 50 Bags Cement" required>
+                    </div>
+
+                    <!-- Custom Fields Area -->
+                    <div id="customFieldsContainer" style="margin-bottom: 20px;">
+                        <!-- Dynamic fields go here -->
+                    </div>
+                    <button type="button" class="btn-secondary" onclick="addCustomField()" style="margin-bottom: 20px;">
+                        <i data-feather="plus"></i> Add Custom Field
+                    </button>
+
+                    <div class="form-group">
+                        <label>Amount (₹)</label>
+                        <input type="number" name="amount" id="cashOutAmount" placeholder="0.00" min="0" required>
+                        <div id="cashOutWords" class="helper-text"
+                            style="font-size: 0.8rem; color: var(--accent); margin-top: 4px; min-height: 20px;"></div>
+                    </div>
+                    <div class="form-group">
+                        <label>Date</label>
+                        <input type="date" name="date" required>
+                    </div>
+                    <button type="submit" class="btn-primary"
+                        style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);">Record Expense</button>
+                </form>
+            </div>
+
+            <!-- Reports Section -->
+            <div class="report-section">
+                <div class="header-row" style="margin-bottom: var(--spacing-sm);">
+                    <h3>Expense Report</h3>
+                    <div class="report-toggle">
+                        <button class="btn-secondary" onclick="renderReport('daily')">Daily</button>
+                        <button class="btn-secondary" onclick="renderReport('weekly')">Weekly</button>
+                    </div>
+                </div>
+                <div id="reportContainer" style="overflow-x: auto;">
+                    <!-- Table goes here -->
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- SheetJS for Excel Export -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+
+    <!-- Firebase Compat -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+
+    <!-- Core Logic -->
+    <script src="js/firebase-config.js"></script>
+    <script src="js/db.js"></script>
+    <script src="js/finance.js"></script>
+    <script>
+        feather.replace();
+        // Set default date to today
+        document.querySelectorAll('input[type="date"]').forEach(input => {
+            input.valueAsDate = new Date();
+        });
+    </script>
+</body>
+
+</html>

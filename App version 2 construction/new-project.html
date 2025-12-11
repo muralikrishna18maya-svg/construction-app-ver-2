@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Construction Planner</title>
+    <!-- Styles -->
+    <link rel="stylesheet" href="css/style.css">
+    <!-- Auth -->
+    <script src="js/auth.js"></script>
+    <!-- Logic -->
+    <script src="js/app.js"></script>
+    <!-- Icons -->
+    <script src="https://unpkg.com/feather-icons"></script>
+</head>
+
+<body>
+
+    <div class="app-container">
+
+        <div class="glass-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                <h1 style="margin-bottom: 0; text-align: left;">New Project</h1>
+                <a href="dashboard.html" class="btn-secondary" style="text-decoration: none; font-size: 0.9rem;">
+                    <i data-feather="grid"></i> Dashboard
+                </a>
+            </div>
+            <p class="subtitle" style="text-align: left;">Enter your residential project details.</p>
+
+            <form id="projectSetupForm" autocomplete="off">
+
+                <div class="form-group">
+                    <label for="projectName">Project Name</label>
+                    <div class="input-wrapper">
+                        <i data-feather="briefcase" class="input-icon"></i>
+                        <input type="text" id="projectName" name="projectName" placeholder="e.g. Skyline Apartments"
+                            required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="siteLocation">Site Location</label>
+                    <div class="input-wrapper">
+                        <i data-feather="map-pin" class="input-icon"></i>
+                        <input type="text" id="siteLocation" name="siteLocation" placeholder="e.g. Anna Nagar, Chennai"
+                            required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="floorCount">Number of Floors</label>
+                    <div class="input-wrapper">
+                        <i data-feather="layers" class="input-icon"></i>
+                        <select id="floorCount" name="floorCount" required>
+                            <option value="G">Ground Only (G)</option>
+                            <option value="G+1">G + 1 Floor</option>
+                            <option value="G+2">G + 2 Floors</option>
+                            <option value="G+3">G + 3 Floors</option>
+                            <option value="G+4">G + 4 Floors</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="projectValue">Project Value (₹ INR)</label>
+                    <div class="input-wrapper">
+                        <i data-feather="dollar-sign" class="input-icon"></i>
+                        <input type="number" id="projectValue" name="projectValue" placeholder="e.g. 7500000 (75 Lakhs)"
+                            min="0" step="0.01" required>
+                    </div>
+                    <div id="valueInWords" class="helper-text"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="projectArea">Plot Area (sq ft)</label>
+                    <div class="input-wrapper">
+                        <i data-feather="layout" class="input-icon"></i>
+                        <input type="number" id="projectArea" name="projectArea" placeholder="e.g. 2400 (1 Ground)"
+                            min="0" required>
+                    </div>
+                </div>
+
+                <div class="button-group" style="display: flex; gap: var(--spacing-sm);">
+                    <button type="submit" class="btn-primary" style="flex: 2;">
+                        Create Project <i data-feather="arrow-right"></i>
+                    </button>
+                    <a href="dashboard.html" class="btn-outline"
+                        style="flex: 1; text-decoration: none; display: flex; align-items: center; justify-content: center;">
+                        Dashboard
+                    </a>
+                </div>
+
+            </form>
+        </div>
+
+    </div>
+
+    <!-- Application Logic -->
+    <!-- Firebase Compat -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+
+    <!-- Core Logic -->
+    <script src="js/firebase-config.js"></script>
+    <script src="js/db.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        // Initialize Feather Icons
+        feather.replace();
+    </script>
+</body>
+
+</html>

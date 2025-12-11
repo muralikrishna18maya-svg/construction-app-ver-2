@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teams - Construction Planner</title>
+    <!-- Styles -->
+    <link rel="stylesheet" href="css/style.css">
+    <!-- Icons -->
+    <script src="https://unpkg.com/feather-icons"></script>
+    <style>
+        .section-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-glass);
+            border-radius: var(--radius-sm);
+            padding: var(--spacing-md);
+            margin-bottom: var(--spacing-md);
+        }
+
+        .section-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: var(--spacing-sm);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: var(--spacing-sm);
+        }
+
+        .worker-card {
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid var(--border-glass);
+            border-radius: var(--radius-sm);
+            padding: var(--spacing-sm);
+            position: relative;
+        }
+
+        .role-badge {
+            background: rgba(59, 130, 246, 0.2);
+            color: var(--primary);
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            display: inline-block;
+            margin-bottom: 8px;
+        }
+
+        .btn-icon {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        .btn-icon:hover {
+            color: #ef4444;
+        }
+
+        .custom-field-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="app-container">
+
+        <div class="glass-card">
+            <div class="header-row"
+                style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                <h1 id="projectTitle" style="margin: 0; font-size: 1.8rem;">Project Teams</h1>
+                <a href="dashboard.html" class="btn-secondary"
+                    style="text-decoration: none; display: flex; align-items: center; gap: 6px;">
+                    <i data-feather="arrow-left"></i> Back
+                </a>
+            </div>
+
+            <!-- Client Details Section -->
+            <div class="section-card">
+                <div class="section-title">
+                    Client Details
+                    <button class="btn-secondary" onclick="toggleClientEdit()"
+                        style="padding: 4px 8px; font-size: 0.8rem;">
+                        <i data-feather="edit-2" width="14" height="14"></i> Edit
+                    </button>
+                </div>
+
+                <div id="clientDisplay">
+                    <p style="color: var(--text-muted); font-style: italic;">No details added yet.</p>
+                </div>
+
+                <form id="clientForm" style="display: none; margin-top: 1rem;">
+                    <div class="form-group">
+                        <label>Client Name</label>
+                        <input type="text" name="clientName" placeholder="e.g. Mr. Rajesh">
+                    </div>
+                    <div class="form-group">
+                        <label>Phone Number</label>
+                        <input type="tel" name="clientPhone" placeholder="e.g. 9876543210">
+                    </div>
+                    <div class="form-group">
+                        <label>Email / Address</label>
+                        <input type="text" name="clientInfo" placeholder="e.g. rajesh@example.com">
+                    </div>
+                    <button type="submit" class="btn-primary">Save Details</button>
+                </form>
+            </div>
+
+            <!-- Team Management Section -->
+            <div class="section-card">
+                <div class="section-title">
+                    Construction Team
+                </div>
+
+                <!-- Add Worker Form -->
+                <form id="addWorkerForm"
+                    style="background: rgba(255,255,255,0.02); padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem;">
+                    <h3 style="font-size: 1rem; margin-bottom: 1rem;">Add New Worker</h3>
+
+                    <div class="form-group">
+                        <label>Role</label>
+                        <select name="role" required>
+                            <option value="Mason">Mason</option>
+                            <option value="Electrician">Electrician</option>
+                            <option value="Plumber">Plumber</option>
+                            <option value="Tiles Worker">Tiles Worker</option>
+                            <option value="Painter">Painter</option>
+                            <option value="Carpenter">Carpenter</option>
+                            <option value="Supervisor">Supervisor</option>
+                            <option value="Helper">Helper</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Name</label>
+                        <input type="text" name="name" placeholder="Name" required>
+                    </div>
+
+                    <!-- Custom Fields Container -->
+                    <div id="workerCustomFields"></div>
+
+                    <button type="button" class="btn-secondary" onclick="addWorkerField()"
+                        style="margin-bottom: 1rem; width: 100%; justify-content: center;">
+                        <i data-feather="plus"></i> Add Custom Field
+                    </button>
+
+                    <button type="submit" class="btn-primary">Add to Team</button>
+                </form>
+
+                <!-- Team List -->
+                <div id="teamList" class="team-grid">
+                    <!-- Workers go here -->
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Firebase Compat -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+
+    <!-- Core Logic -->
+    <script src="js/firebase-config.js"></script>
+    <script src="js/db.js"></script>
+    <script src="js/teams.js"></script>
+    <script>
+        feather.replace();
+    </script>
+</body>
+
+</html>

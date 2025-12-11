@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Site Photos - Construction Planner</title>
+    <!-- Styles -->
+    <link rel="stylesheet" href="css/style.css">
+    <!-- Auth -->
+    <script src="js/auth.js"></script>
+    <style>
+        .role-banner {
+            background: rgba(59, 130, 246, 0.1);
+            border: 1px solid var(--primary);
+            border-radius: var(--radius-sm);
+            padding: 12px;
+            margin-bottom: var(--spacing-md);
+            display: flex;
+            /* Restored for layout */
+            align-items: center;
+            justify-content: space-between;
+            display: none;
+            /* Keep hidden if using real Login, or remove this line to show */
+        }
+
+        /* Override display:none if we want to show it, but for now we have Login page */
+
+        .upload-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px dashed var(--border-glass);
+            border-radius: var(--radius-sm);
+            padding: var(--spacing-md);
+            margin-bottom: var(--spacing-lg);
+            transition: all 0.3s ease;
+        }
+
+        .upload-card.drag-over {
+            background: rgba(59, 130, 246, 0.1);
+            border-color: var(--primary);
+        }
+
+        .photo-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: var(--spacing-md);
+        }
+
+        .photo-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-glass);
+            border-radius: var(--radius-sm);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .photo-img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-bottom: 1px solid var(--border-glass);
+        }
+
+        .photo-content {
+            padding: 12px;
+        }
+
+        .visibility-tags {
+            display: flex;
+            gap: 4px;
+            flex-wrap: wrap;
+            margin-top: 8px;
+        }
+
+        .vis-tag {
+            font-size: 0.7rem;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 2px 6px;
+            border-radius: 4px;
+            color: var(--text-muted);
+        }
+
+        .checkbox-group {
+            display: flex;
+            gap: 16px;
+            margin: 12px 0;
+            flex-wrap: wrap;
+        }
+
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="app-container">
+
+        <div class="glass-card" style="max-width: 900px;">
+            <div class="header-row"
+                style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                <h1 id="projectTitle" style="margin: 0; font-size: 1.8rem;">Site Photos</h1>
+                <a href="dashboard.html" class="btn-secondary"
+                    style="text-decoration: none; display: flex; align-items: center; gap: 6px;">
+                    <i data-feather="arrow-left"></i> Back
+                </a>
+            </div>
+
+            <!-- Role Simulator -->
+            <div class="role-banner">
+                <div style="font-weight: 500;">
+                    <i data-feather="shield" width="16" style="vertical-align: text-bottom;"></i>
+                    Security Level View
+                </div>
+                <select id="roleSelector"
+                    style="width: auto; padding: 6px 12px; font-size: 0.9rem; background: var(--bg-dark);">
+                    <option value="Manager">Manager (Superuser)</option>
+                    <option value="Site Engineer">Site Engineer</option>
+                    <option value="Client">Client</option>
+                    <option value="Labour">Labour</option>
+                </select>
+            </div>
+
+            <!-- Upload Section (Visible only to Manager/Engineer typically, but we'll show based on logic) -->
+            <div id="uploadSection" class="upload-card">
+                <h3 style="margin-bottom: 12px;">Upload New Photo</h3>
+                <form id="uploadForm">
+                    <div class="form-group">
+                        <label>Select Image (Max 5MB)</label>
+                        <input type="file" id="photoInput" accept="image/*" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Description / Status</label>
+                        <input type="text" id="photoDesc" placeholder="e.g. Foundation work completed" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Who can see this?</label>
+                        <div class="checkbox-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="visEngineer" name="visibility" value="Site Engineer" checked>
+                                Site Engineer
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="visClient" name="visibility" value="Client"> Client
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="visLabour" name="visibility" value="Labour"> Labour
+                            </label>
+                        </div>
+                        <small style="color: var(--text-muted);">Manager can always see everything.</small>
+                    </div>
+
+                    <button type="submit" class="btn-primary">
+                        <i data-feather="upload-cloud"></i> Upload Photo
+                    </button>
+                </form>
+            </div>
+
+            <!-- Gallery -->
+            <h3 style="margin-bottom: 1rem;">Gallery <span id="galleryCount"
+                    style="font-weight:normal; font-size: 0.9rem; color: var(--text-muted);">(0)</span></h3>
+            <div id="photoGrid" class="photo-grid">
+                <!-- Photos go here -->
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Firebase Compat -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+
+    <!-- Core Logic -->
+    <script src="js/firebase-config.js"></script>
+    <script src="js/db.js"></script>
+    <script src="js/photos.js"></script>
+    <script>
+        feather.replace();
+    </script>
+</body>
+
+</html>
